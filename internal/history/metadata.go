@@ -141,6 +141,15 @@ func pollChoices(r Record) ([]string, int, error) {
 
 func PollOptions(r Record) ([]string, int, error) { return pollChoices(r) }
 func (s *Store) Vote(ctx context.Context, chat, poll, voter string, at int64, hashes [][]byte) error {
+	return s.vote(ctx, chat, poll, voter, at, hashes, false)
+}
+
+// RecordSentVote records a local vote after the server accepts the send.
+func (s *Store) RecordSentVote(ctx context.Context, chat, poll, voter string, at int64, hashes [][]byte) error {
+	return s.vote(ctx, chat, poll, voter, at, hashes, true)
+}
+
+func (s *Store) vote(ctx context.Context, chat, poll, voter string, at int64, hashes [][]byte, localSend bool) error {
 	r, err := s.Get(ctx, chat, poll)
 	if err != nil {
 		return err
@@ -168,7 +177,17 @@ func (s *Store) Vote(ctx context.Context, chat, poll, voter string, at int64, ha
 		selected = append(selected, k)
 	}
 	b, _ := json.Marshal(selected)
-	result, err := s.db.ExecContext(ctx, `INSERT INTO history_votes(chat,poll,voter,updated,choices) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM history_votes)<100000 OR EXISTS(SELECT 1 FROM history_votes WHERE chat=? AND poll=? AND voter=?) ON CONFLICT(chat,poll,voter) DO UPDATE SET updated=excluded.updated,choices=excluded.choices WHERE excluded.updated>updated`, chat, poll, voter, at, b, chat, poll, voter)
+	// A later local acknowledgement can share a millisecond with an earlier vote.
+	// Remote updates must be strictly newer so an echo cannot undo that local result.
+	result, err := s.db.ExecContext(ctx, `
+		INSERT INTO history_votes(chat,poll,voter,updated,choices)
+		SELECT ?,?,?,?,?
+		WHERE (SELECT count(*) FROM history_votes)<100000
+			OR EXISTS(SELECT 1 FROM history_votes WHERE chat=? AND poll=? AND voter=?)
+		ON CONFLICT(chat,poll,voter) DO UPDATE SET updated=excluded.updated,choices=excluded.choices
+		WHERE excluded.updated>updated OR (? AND excluded.updated=updated)`,
+		chat, poll, voter, at, b, chat, poll, voter, localSend,
+	)
 	return s.quotaResult(ctx, result, err, "SELECT 1 FROM history_votes WHERE chat=? AND poll=? AND voter=?", chat, poll, voter)
 }
 func (s *Store) quotaResult(ctx context.Context, result sql.Result, err error, query string, args ...any) error {
