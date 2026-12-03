@@ -175,6 +175,45 @@ func TestHistoryLabelsReceiptsVotesAndOutOfOrder(t *testing.T) {
 	}
 }
 
+func TestRecordSentVoteReplacesSameMillisecondWithoutChangingRemoteOrdering(t *testing.T) {
+	ctx := t.Context()
+	store := openTest(t, DefaultOptions())
+	message := info("poll")
+	chat, voter := message.Chat.String(), message.Sender.String()
+	poll := (&whatsmeow.Client{}).BuildPollCreation("Q", []string{"A", "B"}, 1)
+	if err := store.Put(ctx, message, poll); err != nil {
+		t.Fatal(err)
+	}
+	at := message.Timestamp.UnixMilli()
+	hash := sha256.Sum256([]byte("A"))
+	choice := [][]byte{hash[:]}
+	if err := store.RecordSentVote(ctx, chat, "poll", voter, at, choice); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.RecordSentVote(ctx, chat, "poll", voter, at, nil); err != nil {
+		t.Fatal(err)
+	}
+	assertVoters := func(want int) {
+		t.Helper()
+		result, err := store.PollResults(ctx, chat, "poll")
+		if err != nil || result["voters"] != want {
+			t.Fatalf("voters = %v, want %d (err = %v)", result["voters"], want, err)
+		}
+	}
+	assertVoters(0)
+	if err := store.Vote(ctx, chat, "poll", voter, at, choice); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.RecordSentVote(ctx, chat, "poll", voter, at-1, choice); err != nil {
+		t.Fatal(err)
+	}
+	assertVoters(0)
+	if err := store.Vote(ctx, chat, "poll", voter, at+1, choice); err != nil {
+		t.Fatal(err)
+	}
+	assertVoters(1)
+}
+
 func TestHistoryConcurrentAndInvalidInput(t *testing.T) {
 	s := openTest(t, DefaultOptions())
 	ctx := context.Background()

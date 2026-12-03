@@ -292,7 +292,7 @@ func (s *Server) channelOperation(kind string) http.HandlerFunc {
 					sum := sha256.Sum256([]byte(choice))
 					hashes[i] = sum[:]
 				}
-				if e := store.Vote(ctx, jid.String(), req.MessageID, client.Self().ToNonAD().String(), time.Now().UnixMilli(), hashes); e != nil {
+				if e := store.RecordSentVote(ctx, jid.String(), req.MessageID, client.Self().ToNonAD().String(), time.Now().UnixMilli(), hashes); e != nil {
 					writeJSON(w, 500, map[string]any{"status": "error", "message": "vote accepted; local result update failed", "completed": result})
 					return
 				}
