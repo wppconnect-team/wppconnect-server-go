@@ -65,8 +65,16 @@ func TestHyperMeowUpgradesPreviousRuntimeDatabaseWithoutLosingCredentials(t *tes
 		t.Fatal("legacy device marked as hosted during upgrade")
 	}
 	var version int
-	if err = db.QueryRowContext(ctx, "SELECT version FROM whatsmeow_version").Scan(&version); err != nil || version != 21 {
+	if err = db.QueryRowContext(ctx, "SELECT version FROM whatsmeow_version").Scan(&version); err != nil || version != 22 {
 		t.Fatalf("version=%d, error=%v", version, err)
+	}
+	if loaded.KyberPreKeys == nil {
+		t.Fatal("migrated device lacks Kyber prekey storage")
+	}
+	var kyberTables int
+	err = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('whatsmeow_kyber_pre_keys', 'whatsmeow_kyber_state')").Scan(&kyberTables)
+	if err != nil || kyberTables != 2 {
+		t.Fatalf("Kyber tables=%d, error=%v", kyberTables, err)
 	}
 	var publication sql.NullBool
 	if err = db.QueryRowContext(ctx, "SELECT group_status FROM whatsmeow_event_buffer").Scan(&publication); err != nil || publication.Valid {
