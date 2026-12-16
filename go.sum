@@ -139,8 +139,8 @@ github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWD
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/tinylib/msgp v1.6.4 h1:mOwYbyYDLPj35mkA2BjjYejgJk9BuHxDdvRnb6v2ZcQ=
 github.com/tinylib/msgp v1.6.4/go.mod h1:RSp0LW9oSxFut3KzESt5Voq4GVWyS+PSulT77roAqEA=
-github.com/wppconnect-team/hypermeow v0.0.0-20261216144052-2c5a966953c7 h1:k5ZPdIVZtQb4Ow1JzRVh9JlICgdLK4Jl7+f981rpcKU=
-github.com/wppconnect-team/hypermeow v0.0.0-20261216144052-2c5a966953c7/go.mod h1:3rEhQr+tjp+CdsMobD9qqGzCZtnQ8LzxivAup+WfhBw=
+github.com/wppconnect-team/hypermeow v0.0.0-20261216144609-e5ecc2b9fe96 h1:z+f3yZYL4PiwOBu8CG3VMMS4U26gg8JYvC7poHV21pQ=
+github.com/wppconnect-team/hypermeow v0.0.0-20261216144609-e5ecc2b9fe96/go.mod h1:3rEhQr+tjp+CdsMobD9qqGzCZtnQ8LzxivAup+WfhBw=
 github.com/zeebo/assert v1.3.0 h1:g7C04CbJuIDKNPFHmsk4hwZDO5O+kntRxzaUoNXj+IQ=
 github.com/zeebo/assert v1.3.0/go.mod h1:Pq9JiuJQpG8JLJdtkwrJESF0Foym2/D9XMU5ciN/wJ0=
 github.com/zeebo/xxh3 v1.1.0 h1:s7DLGDK45Dyfg7++yxI0khrfwq9661w9EN78eP/UZVs=
