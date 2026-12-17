@@ -323,14 +323,15 @@ func TestSessionSocketEndpoints(t *testing.T) {
 }
 
 type refreshRecordingSink struct {
-	Sink
 	session string
 	refresh *events.PairCodeRefresh
 }
 
+func (s *refreshRecordingSink) OnQR(string, string) {}
+
 func (s *refreshRecordingSink) OnConnected(string) {}
 
-func (s *refreshRecordingSink) OnStatus(string, Status) {}
+func (s *refreshRecordingSink) OnMessage(string, *events.Message) {}
 
 func (s *refreshRecordingSink) OnProtocolEvent(name string, event any) {
 	s.session = name
