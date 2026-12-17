@@ -13,7 +13,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/nats-io/nats.go v1.55.0
-	github.com/polymorfa/hypermeow v0.0.0-20261216144609-e5ecc2b9fe96
+	github.com/polymorfa/hypermeow v0.0.0-20261217145204-03f427e0ba0a
 	github.com/rabbitmq/amqp091-go v1.16.0
 	github.com/redis/go-redis/v9 v9.21.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
@@ -36,6 +36,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.52.0 // indirect
 	github.com/aws/smithy-go v1.28.9 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/go-openapi/jsonpointer v0.22.5 // indirect
 	github.com/go-openapi/swag/jsonname v0.25.5 // indirect
@@ -75,4 +76,4 @@ require (
 	modernc.org/memory v1.11.0 // indirect
 )
 
-replace github.com/polymorfa/hypermeow => github.com/wppconnect-team/hypermeow v0.0.0-20261216144609-e5ecc2b9fe96
+replace github.com/polymorfa/hypermeow => github.com/wppconnect-team/hypermeow v0.0.0-20261217145204-03f427e0ba0a

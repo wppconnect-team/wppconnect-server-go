@@ -321,3 +321,33 @@ func TestSessionSocketEndpoints(t *testing.T) {
 		}
 	}
 }
+
+type refreshRecordingSink struct {
+	session string
+	refresh *events.PairCodeRefresh
+}
+
+func (s *refreshRecordingSink) OnQR(string, string) {}
+
+func (s *refreshRecordingSink) OnConnected(string) {}
+
+func (s *refreshRecordingSink) OnMessage(string, *events.Message) {}
+
+func (s *refreshRecordingSink) OnProtocolEvent(name string, event any) {
+	s.session = name
+	s.refresh, _ = event.(*events.PairCodeRefresh)
+}
+
+func TestPairCodeRefreshReachesProtocolSink(t *testing.T) {
+	m, clients := managerForTest(t, t.TempDir())
+	sink := &refreshRecordingSink{}
+	m.sink = sink
+	if _, err := m.Start(t.Context(), "fixture"); err != nil {
+		t.Fatal(err)
+	}
+	refresh := &events.PairCodeRefresh{ForceManualRefresh: true}
+	clients["fixture"].emit(refresh)
+	if sink.session != "fixture" || sink.refresh != refresh {
+		t.Fatal("manager did not forward the refresh event")
+	}
+}

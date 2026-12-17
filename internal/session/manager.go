@@ -414,7 +414,7 @@ func (m *Manager) startLocked(ctx context.Context, name string) (*Handle, error)
 			m.forwardProtocolEvent(h, evt)
 		case *events.CallOffer, *events.CallAccept, *events.CallTerminate, *events.CallReject, *events.NewsletterJoin, *events.NewsletterLeave, *events.NewsletterMuteChange, *events.NewsletterLiveUpdate:
 			m.forwardProtocolEvent(h, evt)
-		case *events.PrivacySettings, *events.Blocklist, *events.UserAbout:
+		case *events.PrivacySettings, *events.Blocklist, *events.UserAbout, *events.PairCodeRefresh:
 			m.forwardProtocolEvent(h, evt)
 		}
 	})
