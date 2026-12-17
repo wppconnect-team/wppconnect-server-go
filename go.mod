@@ -13,7 +13,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/nats-io/nats.go v1.55.0
-	github.com/polymorfa/hypermeow v0.0.0-20261217145023-7445e3c282ec
+	github.com/polymorfa/hypermeow v0.0.0-20261217145204-03f427e0ba0a
 	github.com/rabbitmq/amqp091-go v1.16.0
 	github.com/redis/go-redis/v9 v9.21.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
@@ -76,4 +76,4 @@ require (
 	modernc.org/memory v1.11.0 // indirect
 )
 
-replace github.com/polymorfa/hypermeow => github.com/wppconnect-team/hypermeow v0.0.0-20261217145023-7445e3c282ec
+replace github.com/polymorfa/hypermeow => github.com/wppconnect-team/hypermeow v0.0.0-20261217145204-03f427e0ba0a
