@@ -11,6 +11,10 @@ func call(kind string, v types.BasicCallMeta) (string, map[string]any) {
 }
 func Protocol(evt any) (string, map[string]any) {
 	switch v := evt.(type) {
+	case *events.PairCodeRefresh:
+		if v != nil {
+			return "onpaircoderefresh", map[string]any{"forceManualRefresh": v.ForceManualRefresh}
+		}
 	case *events.Receipt:
 		if v == nil {
 			return "", nil

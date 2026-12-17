@@ -26,3 +26,15 @@ func TestSafeReceiptsAndCallMetadata(t *testing.T) {
 		t.Fatal("unknown protocol object exposed")
 	}
 }
+
+func TestPairCodeRefreshIncludesOnlyRefreshMode(t *testing.T) {
+	for _, manual := range []bool{false, true} {
+		event, data := Protocol(&events.PairCodeRefresh{ForceManualRefresh: manual})
+		if event != "onpaircoderefresh" || len(data) != 1 || data["forceManualRefresh"] != manual {
+			t.Fatalf("unexpected pairing refresh event: %q %#v", event, data)
+		}
+	}
+	if event, data := Protocol((*events.PairCodeRefresh)(nil)); event != "" || data != nil {
+		t.Fatal("nil pairing refresh emitted an event")
+	}
+}
