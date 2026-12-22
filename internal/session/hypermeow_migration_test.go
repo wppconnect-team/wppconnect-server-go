@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/polymorfa/hypermeow/store/sqlstore"
 	"github.com/polymorfa/hypermeow/types"
@@ -14,6 +15,63 @@ import (
 
 //go:embed testdata/whatsmeow-v16.sql
 var whatsmeowV16Schema string
+
+func TestHyperMeowBufferedEventCleanupStaysWithinSession(t *testing.T) {
+	ctx := context.Background()
+	dsn := "file:" + filepath.ToSlash(filepath.Join(t.TempDir(), "buffer.db")) + "?_pragma=foreign_keys(1)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	container := sqlstore.NewWithDB(db, "sqlite", nil)
+	if err := container.Upgrade(ctx); err != nil {
+		t.Fatal(err)
+	}
+	first := types.NewJID("15550001111", types.DefaultUserServer)
+	second := types.NewJID("15550002222", types.DefaultUserServer)
+	var stale, recent [32]byte
+	stale[0], recent[0] = 1, 2
+	now := time.Now()
+	for _, id := range []types.JID{first, second} {
+		device := container.NewDevice()
+		if _, err := db.ExecContext(ctx, `INSERT INTO whatsmeow_device
+			(jid, registration_id, noise_key, identity_key, signed_pre_key, signed_pre_key_id, signed_pre_key_sig,
+			 adv_key, adv_details, adv_account_sig, adv_account_sig_key, adv_device_sig)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, X'', zeroblob(64), zeroblob(32), zeroblob(64))`,
+			id.String(), device.RegistrationID, device.NoiseKey.Priv[:], device.IdentityKey.Priv[:],
+			device.SignedPreKey.Priv[:], device.SignedPreKey.KeyID, device.SignedPreKey.Signature[:], device.AdvSecretKey); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.ExecContext(ctx, `INSERT INTO whatsmeow_event_buffer
+			(our_jid, ciphertext_hash, server_timestamp, insert_timestamp)
+			VALUES (?, ?, ?, ?), (?, ?, ?, ?)`,
+			id.String(), stale[:], now.Unix(), now.Add(-15*24*time.Hour).UnixMilli(),
+			id.String(), recent[:], now.Unix(), now.UnixMilli()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	firstStore := sqlstore.NewSQLStore(container, first)
+	secondStore := sqlstore.NewSQLStore(container, second)
+	if err := firstStore.DeleteOldBufferedHashes(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		store *sqlstore.SQLStore
+		hash  [32]byte
+		kept  bool
+	}{
+		{firstStore, stale, false},
+		{firstStore, recent, true},
+		{secondStore, stale, true},
+		{secondStore, recent, true},
+	} {
+		event, err := tc.store.GetBufferedEvent(ctx, tc.hash)
+		if err != nil || (event != nil) != tc.kept {
+			t.Fatalf("event kept = %t, want %t, error = %v", event != nil, tc.kept, err)
+		}
+	}
+}
 
 func TestHyperMeowUpgradesPreviousRuntimeDatabaseWithoutLosingCredentials(t *testing.T) {
 	ctx := context.Background()

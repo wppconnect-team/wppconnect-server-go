@@ -1,13 +1,40 @@
 package messages
 
 import (
-	"github.com/wppconnect-team/wppconnect-server-go/internal/history"
+	"encoding/json"
 	"github.com/polymorfa/hypermeow/proto/waE2E"
+	"github.com/wppconnect-team/wppconnect-server-go/internal/history"
 	"google.golang.org/protobuf/proto"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestInteractiveButtonsUseNativeQuickReplies(t *testing.T) {
+	msg, err := Interactive("send-buttons", "Title", "Choose", "Footer", "", []Choice{
+		{ID: "reply-1", Text: "Yes"},
+		{ID: "reply-2", Text: "No"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	interactive := msg.GetInteractiveMessage()
+	buttons := interactive.GetNativeFlowMessage().GetButtons()
+	if msg.GetButtonsMessage() != nil || len(buttons) != 2 || interactive.GetBody().GetText() != "Choose" ||
+		interactive.GetHeader().GetTitle() != "Title" || interactive.GetFooter().GetText() != "Footer" {
+		t.Fatalf("unexpected interactive message: %v", msg)
+	}
+	for i, expected := range []map[string]string{
+		{"id": "reply-1", "display_text": "Yes"},
+		{"id": "reply-2", "display_text": "No"},
+	} {
+		var params map[string]string
+		if err := json.Unmarshal([]byte(buttons[i].GetButtonParamsJSON()), &params); err != nil ||
+			buttons[i].GetName() != "quick_reply" || params["id"] != expected["id"] || params["display_text"] != expected["display_text"] {
+			t.Fatalf("button %d = %v (%v)", i, buttons[i], err)
+		}
+	}
+}
 
 func TestActionsEnforceOwnershipWindowAndSafeQuotes(t *testing.T) {
 	now := time.Now()

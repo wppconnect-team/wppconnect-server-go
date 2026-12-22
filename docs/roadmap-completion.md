@@ -224,7 +224,7 @@ QR/phone pairing, event replay, observed history, text/quotes and these settings
 | Status | send-status-text (up to 1000 characters) and send-status-media (image/MP4). Audience follows WhatsApp status privacy, not arbitrary broadcast recipients. |
 | Calls | Safe lifecycle metadata and reject-call. No call initiation or media transport. |
 | Polls | vote-poll validates retained poll choices, explicit [] withdraws. Decrypted latest-per-voter results are partial, with no secret or voter identity exposure. |
-| Buttons/lists | Experimental native legacy forms, opt-in ENABLE_EXPERIMENTAL_INTERACTIVES=true, up to 3 buttons/10 rows. No account/client delivery guarantee. |
+| Buttons/lists | Experimental native-flow reply buttons and list messages, opt-in ENABLE_EXPERIMENTAL_INTERACTIVES=true, up to 3 buttons/10 rows. Delivery varies by client and account. |
 | Carousels | Image cards with quick replies behind the experimental flag; protocol serialization and HTTP contracts tested, cross-client rendering deferred. |
 | Business catalog/templates | Outside this roadmap's implemented scope; no parity claim. |
 
