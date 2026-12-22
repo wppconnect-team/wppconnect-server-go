@@ -85,7 +85,7 @@ func extendedContract(name string) (routeContract, bool) {
 		c.description = "Publish image or MP4 status using the account's status privacy audience. Same bounded uploads as messaging; phone is unused."
 	case "send-buttons", "send-list":
 		c.body = requestSchema(interactiveRequest{}, "phone", "message", "choices")
-		c.description = "Experimental legacy reply buttons/lists, disabled unless ENABLE_EXPERIMENTAL_INTERACTIVES=true. Delivery varies by WhatsApp client/account. Maximum 3 buttons or 10 list rows; no universal delivery guarantee."
+		c.description = "Experimental native-flow reply buttons and list messages, disabled unless ENABLE_EXPERIMENTAL_INTERACTIVES=true. Maximum 3 buttons or 10 list rows. Delivery varies by WhatsApp client and account. Native quick replies produce a buttons_response webhook with selectedId."
 	case "send-carousel":
 		c.body = requestSchema(carouselRequest{}, "phone", "body", "cards")
 		card := requestSchema(carouselCard{}, "body", "imageBase64", "buttons")

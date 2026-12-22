@@ -342,7 +342,7 @@ semantics: `after` includes its anchor, while `before` excludes it.
 | `NATS_URL` / `AMQP_URL` | empty | Optional Core NATS and confirmed persistent RabbitMQ delivery. |
 | `S3_ENDPOINT` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET` | empty | Enable explicit archival in a pre-existing private bucket. |
 | `S3_REGION` / `S3_USE_SSL` / `MEDIA_RETENTION_DAYS` | empty / `true` / `7` | S3 region, TLS and object retention. |
-| `ENABLE_EXPERIMENTAL_INTERACTIVES` | `false` | Opt in to legacy buttons/lists with client/account limitations. |
+| `ENABLE_EXPERIMENTAL_INTERACTIVES` | `false` | Opt in to native-flow reply buttons and list messages. Delivery varies by client and account. |
 
 See [`.env.example`](../.env.example) for deployment settings. Set the Docker stop
 grace period above `SHUTDOWN_TIMEOUT`; the supplied stacks allow `35s` for the
