@@ -1,6 +1,7 @@
 package media
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/polymorfa/hypermeow/proto/waE2E"
@@ -101,6 +102,15 @@ func Event(evt *events.Message) map[string]any {
 	case msg.GetButtonsResponseMessage() != nil:
 		m := msg.GetButtonsResponseMessage()
 		out["type"], out["selectedId"], out["body"] = "buttons_response", bounded(m.GetSelectedButtonID(), 128), bounded(m.GetSelectedDisplayText(), 1024)
+	case msg.GetInteractiveResponseMessage().GetNativeFlowResponseMessage().GetName() == "quick_reply":
+		m := msg.GetInteractiveResponseMessage()
+		raw := m.GetNativeFlowResponseMessage().GetParamsJSON()
+		var reply struct {
+			ID string `json:"id"`
+		}
+		if len(raw) <= 8192 && json.Unmarshal([]byte(raw), &reply) == nil && strings.TrimSpace(reply.ID) != "" {
+			out["type"], out["selectedId"], out["body"] = "buttons_response", bounded(reply.ID, 128), bounded(m.GetBody().GetText(), 1024)
+		}
 	case msg.GetListResponseMessage() != nil:
 		m := msg.GetListResponseMessage()
 		out["type"], out["selectedId"], out["body"] = "list_response", bounded(m.GetSingleSelectReply().GetSelectedRowID(), 128), bounded(m.GetTitle(), 1024)

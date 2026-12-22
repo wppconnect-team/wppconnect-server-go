@@ -1,7 +1,10 @@
 package messages
 
 import (
+	"encoding/json"
 	"errors"
+
+	wm "github.com/polymorfa/hypermeow"
 	"github.com/polymorfa/hypermeow/proto/waE2E"
 	"google.golang.org/protobuf/proto"
 )
@@ -12,8 +15,8 @@ type Choice struct {
 	Description string `json:"description"`
 }
 
-// Interactive constructs bounded reply choices. WhatsApp client/account support
-// varies; these legacy protocol forms are explicitly experimental at HTTP level.
+// Interactive constructs bounded reply choices. Client and account support
+// varies, so these messages are experimental at HTTP level.
 func Interactive(kind, title, body, footer, button string, choices []Choice) (*waE2E.Message, error) {
 	limit := 10
 	if kind == "send-buttons" {
@@ -30,16 +33,17 @@ func Interactive(kind, title, body, footer, button string, choices []Choice) (*w
 		seen[choice.ID] = true
 	}
 	if kind == "send-buttons" {
-		buttons := make([]*waE2E.ButtonsMessage_Button, len(choices))
-		for i, v := range choices {
-			buttons[i] = &waE2E.ButtonsMessage_Button{ButtonID: proto.String(v.ID), ButtonText: &waE2E.ButtonsMessage_Button_ButtonText{DisplayText: proto.String(v.Text)}, Type: waE2E.ButtonsMessage_Button_RESPONSE.Enum()}
+		buttons := make([]wm.BusinessNativeFlowButton, len(choices))
+		for i, choice := range choices {
+			params, err := json.Marshal(map[string]string{"id": choice.ID, "display_text": choice.Text})
+			if err != nil {
+				return nil, err
+			}
+			buttons[i] = wm.BusinessNativeFlowButton{Name: "quick_reply", ParamsJSON: string(params)}
 		}
-		message := &waE2E.ButtonsMessage{ContentText: proto.String(body), FooterText: proto.String(footer), Buttons: buttons, HeaderType: waE2E.ButtonsMessage_EMPTY.Enum()}
-		if title != "" {
-			message.Header = &waE2E.ButtonsMessage_Text{Text: title}
-			message.HeaderType = waE2E.ButtonsMessage_TEXT.Enum()
-		}
-		return &waE2E.Message{ButtonsMessage: message}, nil
+		return wm.BuildBusinessNativeFlowButtonsMessage(wm.BusinessNativeFlowButtonsMessageParams{
+			Title: title, Body: body, Footer: footer, Buttons: buttons,
+		})
 	}
 	if !validText(button, 20, true) {
 		return nil, errors.New("list buttonText must contain 1..20 characters")
